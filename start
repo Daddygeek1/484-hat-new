@@ -1,0 +1,217 @@
+#include <Adafruit_GFX.h>
+#include <Adafruit_NeoMatrix.h>
+#include <Adafruit_NeoPixel.h>
+
+
+#define CHIPSET       WS2812B
+#define COLOR_ORDER   GRB
+#define PIN           10
+#define MW            44
+#define MH            11
+#define BRIGHTNESS    25
+
+Adafruit_NeoMatrix matrix = Adafruit_NeoMatrix(
+  MW, MH, PIN,
+  NEO_MATRIX_TOP + NEO_MATRIX_LEFT + NEO_MATRIX_ROWS + NEO_MATRIX_ZIGZAG,
+  NEO_GRB + NEO_KHZ800
+);
+
+// Color definitions
+uint32_t RED = matrix.Color(255, 0, 0);
+uint32_t GREEN = matrix.Color(0, 255, 0);
+uint32_t BLUE = matrix.Color(0, 0, 255);
+uint32_t YELLOW = matrix.Color(255, 255, 0);
+uint32_t CYAN = matrix.Color(0, 255, 255);
+uint32_t MAGENTA = matrix.Color(255, 0, 255);
+uint32_t WHITE = matrix.Color(255, 255, 255);
+uint32_t ORANGE = matrix.Color(255, 165, 0);
+uint32_t PURPLE = matrix.Color(128, 0, 128);
+uint32_t LIME = matrix.Color(50, 205, 50);
+
+int currentSaying = 0;
+unsigned long lastChange = 0;
+unsigned long displayDuration = 5000;
+
+void setup() {
+  Serial.begin(9600);
+  matrix.begin();
+  matrix.setBrightness(BRIGHTNESS);
+  matrix.fillScreen(0);
+  matrix.show();
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  if (now - lastChange >= displayDuration) {
+    currentSaying = (currentSaying + 1) % 10;
+    lastChange = now;
+    matrix.fillScreen(0);
+  }
+
+  switch(currentSaying) {
+    case 0: displaySaying1(); break;
+    case 1: displaySaying2(); break;
+    case 2: displaySaying3(); break;
+    case 3: displaySaying4(); break;
+    case 4: displaySaying5(); break;
+    case 5: displaySaying6(); break;
+    case 6: displaySaying7(); break;
+    case 7: displaySaying8(); break;
+    case 8: displaySaying9(); break;
+    case 9: displaySaying10(); break;
+  }
+
+  matrix.show();
+  delay(50);
+}
+
+void displaySaying1() {
+  // "HEY" - Rainbow pulse effect
+  static uint8_t hue = 0;
+  hue += 2;
+  uint32_t color = matrix.Color(
+    255 * (sin(hue * 0.01) + 1) / 2,
+    255 * (sin(hue * 0.01 + 2.09) + 1) / 2,
+    255 * (sin(hue * 0.01 + 4.18) + 1) / 2
+  );
+  matrix.setTextSize(1);
+  matrix.setTextColor(color);
+  matrix.setCursor(0, 0);
+  matrix.println("HEY");
+}
+
+void displaySaying2() {
+  // "COOL" - Scrolling text left to right
+  static int scrollPos = -4;
+  scrollPos = (scrollPos + 1) % (MW + 16);
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(CYAN);
+  matrix.setCursor(scrollPos, 2);
+  matrix.println("COOL");
+}
+
+void displaySaying3() {
+  // "EPIC" - Flashing with color change
+  static uint32_t flashColor[] = {RED, YELLOW, GREEN, MAGENTA};
+  static int flashIndex = 0;
+  static int flashCounter = 0;
+
+  if (flashCounter++ > 5) {
+    flashIndex = (flashIndex + 1) % 4;
+    flashCounter = 0;
+  }
+
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(flashColor[flashIndex]);
+  matrix.setCursor(8, 2);
+  matrix.println("EPIC");
+}
+
+void displaySaying4() {
+  // "WOW" - Wave animation
+  static float offset = 0;
+  offset += 0.1;
+  matrix.fillScreen(0);
+
+  int yPos = 2 + (int)(sin(offset) * 2);
+  matrix.setTextSize(1);
+  matrix.setTextColor(ORANGE);
+  matrix.setCursor(12, yPos);
+  matrix.println("WOW");
+}
+
+void displaySaying5() {
+  // "FIRE" - Red orange gradient pulse
+  static uint8_t intensity = 0;
+  static int8_t direction = 1;
+
+  intensity += direction * 5;
+  if (intensity >= 255 || intensity <= 100) direction *= -1;
+
+  uint32_t fireColor = matrix.Color(255, intensity / 2, 0);
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(fireColor);
+  matrix.setCursor(10, 2);
+  matrix.println("FIRE");
+}
+
+void displaySaying6() {
+  // "BOOM" - Expanding box around text
+  static int boxSize = 0;
+  boxSize = (boxSize + 1) % 6;
+
+  matrix.fillScreen(0);
+  matrix.drawRect(10 - boxSize, 1 - boxSize, 20 + boxSize * 2, 8 + boxSize, MAGENTA);
+  matrix.setTextSize(1);
+  matrix.setTextColor(MAGENTA);
+  matrix.setCursor(10, 2);
+  matrix.println("BOOM");
+}
+
+void displaySaying7() {
+  // "NICE" - Bouncing text
+  static float bouncePos = 0;
+  bouncePos += 0.15;
+  int yPos = 2 + (int)(abs(sin(bouncePos)) * 3);
+
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(LIME);
+  matrix.setCursor(12, yPos);
+  matrix.println("NICE");
+}
+
+void displaySaying8() {
+  // "YOLO" - Rainbow color change per character
+  static uint8_t rainbowOffset = 0;
+  rainbowOffset += 5;
+  matrix.fillScreen(0);
+
+  uint32_t colors[] = {RED, ORANGE, YELLOW, GREEN, CYAN, BLUE, MAGENTA};
+  char text[] = "YOLO";
+
+  matrix.setTextSize(1);
+  for (int i = 0; i < 4; i++) {
+    matrix.setTextColor(colors[(rainbowOffset + i * 30) % 7]);
+    matrix.setCursor(12 + i * 4, 2);
+    matrix.write(text[i]);
+  }
+}
+
+void displaySaying9() {
+  // "GO GO" - Alternating top and bottom
+  static int toggleCounter = 0;
+  toggleCounter++;
+  bool showTop = (toggleCounter / 10) % 2 == 0;
+
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(WHITE);
+  if (showTop) {
+    matrix.setCursor(12, 0);
+    matrix.println("GO");
+  } else {
+    matrix.setCursor(12, 6);
+    matrix.println("GO");
+  }
+}
+
+void displaySaying10() {
+  // "YES!" - Spinning diagonal pattern
+  static int spinPhase = 0;
+  spinPhase = (spinPhase + 1) % 4;
+
+  matrix.fillScreen(0);
+  matrix.setTextSize(1);
+  matrix.setTextColor(GREEN);
+  matrix.setCursor(12, 2);
+
+  if (spinPhase == 0) matrix.println("YES!");
+  else if (spinPhase == 1) matrix.println("YeS!");
+  else if (spinPhase == 2) matrix.println("yES!");
+  else matrix.println("yeS!");
+}
